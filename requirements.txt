@@ -1,0 +1,4 @@
+langchain-perplexity
+langchain-core
+python-dotenv
+streamlit

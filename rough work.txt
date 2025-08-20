@@ -1,0 +1,90 @@
+---------------------------------------------------------------------------------------------
+LangChain Ka ChatPerplexity Wrapper:
+LangChain me ChatPerplexity class built-in hai (via langchain-perplexity package), 
+jo bilkul ChatOpenAI jaisa hi use hota hai
+
+                    from langchain_perplexity import ChatPerplexity
+
+                    chat = ChatPerplexity(model="sonar", api_key="YOUR_KEY")
+                    response = chat.invoke([("user", "Hi!")])
+
+
+
+
+---------------------------------------------------------------------------------------------
+Why Use this line even after load_dotenv() : os.environ["API_KEY"] = os.getenv("API_KEY")
+# ensures key is available for all packages. Reason?
+
+1. Jab .env se key load karte ho:
+
+import os
+from dotenv import load_dotenv
+load_dotenv()                              # .env se vars load karta hai
+
+print(os.getenv("OPENAI_API_KEY"))
+
+- os.getenv("OPENAI_API_KEY") tumhe key de dega (agar .env file me hai).
+- Lekin kuch libraries os.getenv nahi use karti, wo directly os.environ dictionary check 
+karti hain.
+
+
+
+2. os.environ kya hai?
+
+- os.environ ek Python dictionary jaisi hoti hai jisme saare environment variables 
+stored hote hain.
+
+Example:
+
+import os
+print(os.environ["PATH"])              # tumhara system PATH dikhayega
+
+
+
+3. Tumhari line os.environ["OPENAI_API_KEY"] = os.getenv("OPENAI_API_KEY") ka kaam
+
+- Pehle .env ya system se key le lo (os.getenv).
+- Phir us key ko manually os.environ dictionary me daal do.
+
+
+
+4. Kyun karte hain?
+
+- Kuch libraries (jaise openai ka client) seedha os.environ["OPENAI_API_KEY"] ko read karti hain.
+- Agar tumne ye line nahi likhi aur sirf .env load kiya i.e. load_dotenv(), 
+kabhi kabhi library ko key nahi milegi.
+
+
+
+---------------------------------------------------------------------------------------------
+Can add more messages to Prompt Template → Few-shot examples
+Matlab tum prompt ke andar already ek chhoti “demo conversation” daal dete ho.
+LLM usko example ke taur pe padhta hai aur apna jawab ussi style me deta hai.
+Example:
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant. Keep answers short."),
+    
+    # Few-shot example 1
+    ("human", "What is AI?"),
+    ("ai", "AI is computer intelligence that mimics humans."),
+    
+    # Few-shot example 2
+    ("human", "What is ML?"),
+    ("ai", "ML is AI that learns from data."),
+    
+    # Actual user input
+    ("human", "{user_input}")
+])
+
+And then Agar user pooche:
+response = chain.invoke({"user_input": "What is Deep Learning?"})
+
+Benefit? ---- Model ko pehle se style samajh aa gaya (short, 1-line answers).
+
+
+
+---------------------------------------------------------------------------------------------
+.partial() → Constant inject karna
+Kabhi-kabhi tumhe ek fixed value har jagah inject karni hoti hai.
+Uske liye baar-baar {company_name} likh kar dict pass karne ki zaroorat nahi hoti.
+Tum .partial() use karke ek constant bind kar dete ho.
